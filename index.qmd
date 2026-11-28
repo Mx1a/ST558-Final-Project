@@ -312,5 +312,4 @@ final_model <- rf_final_wf |>
   fit(data = housing_clean)
 final_model
 ```
-The final forest explains about 70% of the variation in sale prices (out-of-bag R squared of 0.70). Its out-of-bag RMSE is about $351,288. Out-of-bag means each tree is checked on the roughly 37% of sales that were left out of its bootstrap sample, so this is another estimate of how it does on sales it has not seen, and it lines up with the cross-validation and test results above.
-
+The final forest explains about 70% of the variation in sale prices (out-of-bag R squared of 0.70). Its out-of-bag RMSE is about \$351,288. Out-of-bag means each tree is checked on the roughly 37% of sales that were left out of its bootstrap sample, so this is another estimate of how it does on sales it has not seen, and it lines up with the cross-validation and test results above.
