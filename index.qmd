@@ -27,7 +27,8 @@ library(tidyverse)
 library(tidymodels)
 ```
 
-# Read and clean chunk
+## Reading and Cleaning the Data
+The cleaning steps are the same ones I used in Project 2, keeping only the response and the four predictors.
 ```{r}
 housing <- read_csv("Melbourne_housing_FULL.csv", na = c("", "NA", "#N/A"))
 
@@ -53,6 +54,7 @@ Before modeling, I checked that none of the chosen variables have missing values
 colSums(is.na(housing_clean))
 nrow(housing_clean)
 ```
+
 ## Train/Test Split
 
 The data is split into a training set (70%) used to fit and tune the models, and a test set (30%) held back to compare the final models on data they have not seen.
