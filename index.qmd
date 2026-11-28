@@ -127,9 +127,87 @@ Two of the guesses were pretty close, but the Albert Park house was off by \$385
 
 # Picking Out a Tree: The Regression Tree
 
+## What is a regression tree?
+
+A regression tree predicts a numeric response by splitting the data into groups using a series of yes/no questions about the predictors, and then predicting the average response in each group.
+
+Here is what the first two levels look like with my housing data. Before any splits, the only prediction available is the overall mean price, \$1,050,210, for every home. The tree looks at every possible split of every predictor and picks the one that reduces the squared prediction error the most. For this data that first split is the number of rooms:
+
+- **3 rooms or fewer** (19,937 sales): mean price \$901,238
+- **4 rooms or more** (7,307 sales): mean price \$1,456,678
+
+Then each of those groups is split again, using whichever predictor works best within that group:
+
+- Among homes with 3 rooms or fewer, the best split is property type. Units averaged \$623,375 and houses and townhouses averaged \$1,016,906.
+- Among homes with 4 or more rooms, the best split is region. Homes in Southern Metropolitan averaged \$2,163,788, while homes in every other region averaged \$1,127,723.
+
+This lines up with what I saw in my Project 2 heatmap, where Southern Metropolitan had the highest median prices for larger homes. To make a prediction for a new home, you follow the questions down the tree. For example, a 3 room unit would be predicted to sell for \$623,375 (the mean of the units with 3 or fewer rooms).
+
 You can think of each split as a branch of the tree, and the final groups at the ends as the ornaments, which is where the predictions hang.
 
-## What is a regression tree?
+A tree can keep splitting until each group is very small, but a tree that is too deep starts fitting the noise in the training data and does worse on new data. To control this I am tuning two parameters:
+
+- **tree_depth:** the maximum number of questions in a row. The example above has a depth of 2.
+- **cost_complexity:** a penalty that removes (prunes) splits that do not reduce the error enough to be worth the extra complexity. Larger values give smaller trees.
+
+Trees are easy to interpret, but small changes in the training data can change the splits a lot, which can make their predictions unstable.
+
 
 
 ## Growing and Trimming the Tree
+
+```{r}
+tree_spec <- decision_tree(tree_depth = tune(),
+                           cost_complexity = tune()) |>
+  set_engine("rpart") |>
+  set_mode("regression")
+
+tree_wf <- workflow() |>
+  add_recipe(housing_rec) |>
+  add_model(tree_spec)
+
+tree_grid <- grid_regular(cost_complexity(),
+                          tree_depth(range = c(4, 16)),
+                          levels = 5)
+tree_grid
+```
+
+```{r}
+tree_fits <- tree_wf |>
+  tune_grid(resamples = housing_folds,
+            grid = tree_grid,
+            metrics = metric_set(rmse))
+
+tree_fits |>
+  collect_metrics() |>
+  arrange(mean)
+```
+
+```{r}
+tree_best <- select_best(tree_fits, metric = "rmse")
+tree_best
+
+tree_final_wf <- tree_wf |>
+  finalize_workflow(tree_best)
+```
+
+```{r}
+tree_fits |>
+  collect_metrics() |>
+  mutate(cost_complexity = factor(signif(cost_complexity, 2))) |>
+  ggplot(aes(x = tree_depth, y = mean,
+             color = cost_complexity, shape = cost_complexity)) +
+  geom_line() +
+  geom_point(size = 3) +
+  scale_color_manual(values = c("#E69F00", "#56B4E9", "#009E73",
+                                "#D55E00", "#0072B2")) +
+  scale_y_continuous(labels = scales::label_dollar()) +
+  labs(title = "Cross-Validation RMSE by Tree Depth",
+       x = "Tree depth", y = "Mean CV RMSE",
+       color = "Cost complexity", shape = "Cost complexity") +
+  theme_minimal()
+```
+The best tree from cross-validation had a depth of 16 and a cost complexity of about 0.0000032, with a CV RMSE of \$354,063. The CV RMSE dropped quickly as the trees got deeper, but the improvement from depth 13 to 16 was only about \$1,100, which is much smaller than the standard error across folds (about \$8,500). So the tree has mostly stopped improving, and growing it any taller would not help much. My first grid only went up to a depth of 10, and since the best tree was at the edge of that grid, I extended the range to make sure I was not cutting it off too early.
+
+For context, the standard deviation of Price is about \$641,000, which is roughly the error you would get by predicting the overall mean price for every home. The tree brings the typical error down to about \$354,000, about 45% lower, using only four predictors.
+
