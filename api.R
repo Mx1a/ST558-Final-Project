@@ -70,3 +70,23 @@ function(Rooms = 2.992365, Distance = 11.28063,
   list(home = new_home,
        predicted_price = round(pred$.pred))
 }
+
+# ---- Example calls to the API ----
+# These use port 8000, the port the API runs on inside the Docker container.
+#
+# 1. All defaults (about 3 rooms, 11.3 km from the CBD, a House in Southern Metropolitan):
+# http://127.0.0.1:8000/pred
+# >>>>> should return a predicted price of about $1,724,530
+#
+# 2. A 2 room unit in Western Metropolitan, 14 km from the CBD:
+# http://127.0.0.1:8000/pred?Rooms=2&Distance=14&Type=Unit&Regionname=Western%20Metropolitan
+# >>>>> should return a predicted price of about $432,862
+#
+# 3. A 5 room house in Southern Metropolitan, 4 km from the CBD:
+# http://127.0.0.1:8000/pred?Rooms=5&Distance=4&Type=House&Regionname=Southern%20Metropolitan
+# >>>>> should return a predicted price of about $3,578,515
+#
+# Info endpoint:
+# http://127.0.0.1:8000/info
+# >>>>> should return my name, the URL for my GitHub Pages site, and a holiday greeting
+
