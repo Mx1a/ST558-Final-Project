@@ -171,6 +171,15 @@ window.Quarto = {
   <li><a href="#what-is-a-regression-tree" id="toc-what-is-a-regression-tree" class="nav-link" data-scroll-target="#what-is-a-regression-tree">What is a regression tree?</a></li>
   <li><a href="#growing-and-trimming-the-tree" id="toc-growing-and-trimming-the-tree" class="nav-link" data-scroll-target="#growing-and-trimming-the-tree">Growing and Trimming the Tree</a></li>
   </ul></li>
+  <li><a href="#the-tree-farm-random-forest" id="toc-the-tree-farm-random-forest" class="nav-link" data-scroll-target="#the-tree-farm-random-forest">The Tree Farm: Random Forest</a>
+  <ul class="collapse">
+  <li><a href="#what-is-a-random-forest" id="toc-what-is-a-random-forest" class="nav-link" data-scroll-target="#what-is-a-random-forest">What is a random forest?</a></li>
+  <li><a href="#growing-the-forest" id="toc-growing-the-forest" class="nav-link" data-scroll-target="#growing-the-forest">Growing the Forest</a></li>
+  </ul></li>
+  <li><a href="#the-final-pick-comparing-on-the-test-set" id="toc-the-final-pick-comparing-on-the-test-set" class="nav-link" data-scroll-target="#the-final-pick-comparing-on-the-test-set">The Final Pick: Comparing on the Test Set</a>
+  <ul class="collapse">
+  <li><a href="#fitting-the-winner-to-the-full-data" id="toc-fitting-the-winner-to-the-full-data" class="nav-link" data-scroll-target="#fitting-the-winner-to-the-full-data">Fitting the Winner to the Full Data</a></li>
+  </ul></li>
   </ul>
 </nav>
 </div>
@@ -371,12 +380,13 @@ predictor: 4</code></pre>
 <li>Among homes with 4 or more rooms, the best split is region. Homes in Southern Metropolitan averaged $2,163,788, while homes in every other region averaged $1,127,723.</li>
 </ul>
 <p>This lines up with what I saw in my Project 2 heatmap, where Southern Metropolitan had the highest median prices for larger homes. To make a prediction for a new home, you follow the questions down the tree. For example, a 3 room unit would be predicted to sell for $623,375 (the mean of the units with 3 or fewer rooms).</p>
+<p>You can think of each split as a branch of the tree, and the final groups at the ends as the ornaments, which is where the predictions hang.</p>
 <p>A tree can keep splitting until each group is very small, but a tree that is too deep starts fitting the noise in the training data and does worse on new data. To control this I am tuning two parameters:</p>
 <ul>
 <li><strong>tree_depth:</strong> the maximum number of questions in a row. The example above has a depth of 2.</li>
 <li><strong>cost_complexity:</strong> a penalty that removes (prunes) splits that do not reduce the error enough to be worth the extra complexity. Larger values give smaller trees.</li>
 </ul>
-<p>Trees are easy to interpret, but small changes in the training data can change the splits a lot, which can make their predictions unstable.You can think of each split as a branch of the tree, and the final groups at the ends as the ornaments, which is where the predictions hang.</p>
+<p>Trees are easy to interpret, but small changes in the training data can change the splits a lot, which can make their predictions unstable.</p>
 </section>
 <section id="growing-and-trimming-the-tree" class="level2">
 <h2 class="anchored" data-anchor-id="growing-and-trimming-the-tree">Growing and Trimming the Tree</h2>
@@ -452,7 +462,7 @@ predictor: 4</code></pre>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>tree_fits <span class="sc">|&gt;</span></span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect_metrics</span>() <span class="sc">|&gt;</span></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">cost_complexity =</span> <span class="fu">format</span>(cost_complexity, <span class="at">digits =</span> <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">cost_complexity =</span> <span class="fu">factor</span>(<span class="fu">signif</span>(cost_complexity, <span class="dv">2</span>))) <span class="sc">|&gt;</span></span>
 <span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> tree_depth, <span class="at">y =</span> mean,</span>
 <span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">color =</span> cost_complexity, <span class="at">shape =</span> cost_complexity)) <span class="sc">+</span></span>
 <span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
@@ -472,6 +482,164 @@ predictor: 4</code></pre>
 </div>
 </div>
 </div>
+<p>The best tree from cross-validation had a depth of 16 and a cost complexity of about 0.0000032, with a CV RMSE of $354,063. The CV RMSE dropped quickly as the trees got deeper, but the improvement from depth 13 to 16 was only about $1,100, which is much smaller than the standard error across folds (about $8,500). So the tree has mostly stopped improving, and growing it any taller would not help much. My first grid only went up to a depth of 10, and since the best tree was at the edge of that grid, I extended the range to make sure I was not cutting it off too early.</p>
+<p>For context, the standard deviation of Price is about $641,000, which is roughly the error you would get by predicting the overall mean price for every home. The tree brings the typical error down to about $354,000, about 45% lower, using only four predictors.</p>
+</section>
+</section>
+<section id="the-tree-farm-random-forest" class="level1">
+<h1>The Tree Farm: Random Forest</h1>
+<section id="what-is-a-random-forest" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-a-random-forest">What is a random forest?</h2>
+<p>A single tree is easy to read, but as I mentioned above, its splits can change a lot with small changes in the data. A random forest fixes this by growing many trees and averaging their predictions. Instead of picking one tree from the lot, it grows a whole tree farm. Two things make each tree in the farm different:</p>
+<p><strong>1. Each tree is grown on a bootstrap sample.</strong> A bootstrap sample is drawn from the training data with replacement and is the same size as the training data. My training set has 19,070 sales, so each tree gets 19,070 sales drawn at random, where some sales show up more than once and others not at all. On average about 63% of the sales (around 12,000) end up in each sample, so every tree sees a slightly different version of the data.</p>
+<p><strong>2. Each split only gets to look at a random subset of the predictors.</strong> The number of predictors checked at each split is called <code>mtry</code>, and it is the parameter I am tuning. This matters a lot for my data. In my single tree, Rooms was the best first split, so if every tree could use every predictor, every tree would start with Rooms and the trees would all look about the same. Averaging trees that are nearly the same does not help much. With <code>mtry = 2</code>, the first split only sees 2 of the 4 predictors:</p>
+<ul>
+<li>If Rooms is one of the two, the split is still 3 rooms or fewer vs.&nbsp;4 or more.</li>
+<li>If the two are Distance and Type, the split becomes units and townhouses (mean $726,952) vs.&nbsp;houses (mean $1,203,771).</li>
+<li>If Regionname is one of the two (and Rooms is not), the split becomes Southern Metropolitan (mean $1,395,928) vs.&nbsp;every other region (mean $892,790).</li>
+</ul>
+<p>So different trees start from different questions, their mistakes are less alike, and those mistakes tend to cancel out when the predictions are averaged.</p>
+<p>To predict the price of a new home, the home goes down every tree in the forest, and the forest’s prediction is the average of all the trees’ predictions.</p>
+<p>Since I have 4 predictors, I am trying <code>mtry</code> = 1, 2, 3, and 4. When <code>mtry = 4</code>, every split can see every predictor, so the only randomness left comes from the bootstrap samples (this special case is called bagging). The trade-off compared to a single tree is that a forest of hundreds of trees can not be drawn and read like one tree can, so some interpretability is lost in exchange for more stable predictions.</p>
+</section>
+<section id="growing-the-forest" class="level2">
+<h2 class="anchored" data-anchor-id="growing-the-forest">Growing the Forest</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>rf_spec <span class="ot">&lt;-</span> <span class="fu">rand_forest</span>(<span class="at">mtry =</span> <span class="fu">tune</span>(), <span class="at">trees =</span> <span class="dv">300</span>) <span class="sc">|&gt;</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">"ranger"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_mode</span>(<span class="st">"regression"</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>rf_wf <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">|&gt;</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_recipe</span>(housing_rec) <span class="sc">|&gt;</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_model</span>(rf_spec)</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>rf_grid <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">mtry =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>rf_grid</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 1
+   mtry
+  &lt;int&gt;
+1     1
+2     2
+3     3
+4     4</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">558</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>rf_fits <span class="ot">&lt;-</span> rf_wf <span class="sc">|&gt;</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tune_grid</span>(<span class="at">resamples =</span> housing_folds,</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">grid =</span> rf_grid,</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">metrics =</span> <span class="fu">metric_set</span>(rmse))</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>rf_fits <span class="sc">|&gt;</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect_metrics</span>() <span class="sc">|&gt;</span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(mean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 7
+   mtry .metric .estimator    mean     n std_err .config        
+  &lt;int&gt; &lt;chr&gt;   &lt;chr&gt;        &lt;dbl&gt; &lt;int&gt;   &lt;dbl&gt; &lt;chr&gt;          
+1     3 rmse    standard   350720.     5   9400. pre0_mod3_post0
+2     4 rmse    standard   354668.     5   8186. pre0_mod4_post0
+3     2 rmse    standard   358124.     5  10636. pre0_mod2_post0
+4     1 rmse    standard   409073.     5  11373. pre0_mod1_post0</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>rf_best <span class="ot">&lt;-</span> <span class="fu">select_best</span>(rf_fits, <span class="at">metric =</span> <span class="st">"rmse"</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>rf_best</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 2
+   mtry .config        
+  &lt;int&gt; &lt;chr&gt;          
+1     3 pre0_mod3_post0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>rf_final_wf <span class="ot">&lt;-</span> rf_wf <span class="sc">|&gt;</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">finalize_workflow</span>(rf_best)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>rf_fits <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect_metrics</span>() <span class="sc">|&gt;</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> mtry, <span class="at">y =</span> mean)) <span class="sc">+</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">"#009E73"</span>) <span class="sc">+</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>, <span class="at">color =</span> <span class="st">"#009E73"</span>) <span class="sc">+</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_dollar</span>()) <span class="sc">+</span></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Cross-Validation RMSE by mtry"</span>,</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"mtry (predictors checked at each split)"</span>,</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Mean CV RMSE"</span>) <span class="sc">+</span></span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The best forest used mtry = 3, with a CV RMSE of $350,720. With mtry = 1 the error was much higher ($409,073), because each split had to use one randomly chosen predictor even when it was a poor choice. With mtry = 4, every split could see every predictor, so the trees all started by splitting on Rooms and were too similar to gain much from averaging ($354,669). Using 3 of the 4 predictors at each split gave the best balance between strong splits and trees that are different from each other.</p>
+<p>The best forest’s CV RMSE was only about $3,300 lower than the best single tree’s ($354,063), which is smaller than the standard errors across folds (about $9,400). I think this is because there are only four predictors, so a deep tree can already capture most of the pattern, and there is less left for a forest to improve on. The test set comparison in the next section will show which one does better on new data.</p>
+</section>
+</section>
+<section id="the-final-pick-comparing-on-the-test-set" class="level1">
+<h1>The Final Pick: Comparing on the Test Set</h1>
+<p>Each best model is now fit to the entire training set and then used to predict the test set, which was held back the whole time. Whichever model has the lower test RMSE is the overall winner.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>tree_test <span class="ot">&lt;-</span> tree_final_wf <span class="sc">|&gt;</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">last_fit</span>(housing_split, <span class="at">metrics =</span> <span class="fu">metric_set</span>(rmse))</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">558</span>)</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>rf_test <span class="ot">&lt;-</span> rf_final_wf <span class="sc">|&gt;</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">last_fit</span>(housing_split, <span class="at">metrics =</span> <span class="fu">metric_set</span>(rmse))</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect_metrics</span>(tree_test) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">model =</span> <span class="st">"Regression tree"</span>),</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect_metrics</span>(rf_test) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">model =</span> <span class="st">"Random forest"</span>)</span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(model, .metric, .estimate)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  model           .metric .estimate
+  &lt;chr&gt;           &lt;chr&gt;       &lt;dbl&gt;
+1 Regression tree rmse      370834.
+2 Random forest   rmse      364671.</code></pre>
+</div>
+</div>
+<p>The random forest had a test RMSE of $364,671, compared to $370,834 for the regression tree, so the forest is the overall winner by about $6,200. This gap is larger than the one in cross-validation, and both comparisons point the same way, so the forest’s averaging of many different trees does seem to give it an edge on new data. Both test RMSEs are a bit higher than their CV RMSEs, which makes sense since the tuning values were chosen to do well on the training folds, and the test set gives a more honest estimate. Even so, the forest’s typical error of about $365,000 is still well below the roughly $641,000 you would get by predicting the mean price for every home.</p>
+<section id="fitting-the-winner-to-the-full-data" class="level2">
+<h2 class="anchored" data-anchor-id="fitting-the-winner-to-the-full-data">Fitting the Winner to the Full Data</h2>
+<p>Now that the random forest has been chosen, I fit it to all 27,244 sales. This is the model that will be used in the API.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">558</span>)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>final_model <span class="ot">&lt;-</span> rf_final_wf <span class="sc">|&gt;</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(<span class="at">data =</span> housing_clean)</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>final_model</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>══ Workflow [trained] ══════════════════════════════════════════════════════════
+Preprocessor: Recipe
+Model: rand_forest()
+
+── Preprocessor ────────────────────────────────────────────────────────────────
+0 Recipe Steps
+
+── Model ───────────────────────────────────────────────────────────────────────
+Ranger result
+
+Call:
+ ranger::ranger(x = maybe_data_frame(x), y = y, mtry = min_cols(~3L,      x), num.trees = 300, num.threads = 1, verbose = FALSE, seed = sample.int(10^5,      1)) 
+
+Type:                             Regression 
+Number of trees:                  300 
+Sample size:                      27244 
+Number of independent variables:  4 
+Mtry:                             3 
+Target node size:                 5 
+Variable importance mode:         none 
+Splitrule:                        variance 
+OOB prediction error (MSE):       123403609156 
+R squared (OOB):                  0.7001217 </code></pre>
+</div>
+</div>
+<p>The final forest explains about 70% of the variation in sale prices (out-of-bag R squared of 0.70). Its out-of-bag RMSE is about $351,288. Out-of-bag means each tree is checked on the roughly 37% of sales that were left out of its bootstrap sample, so this is another estimate of how it does on sales it has not seen, and it lines up with the cross-validation and test results above.</p>
 </section>
 </section>
 
