@@ -1,23 +1,37 @@
 ---
-title: "Predicting Melbourne Home Prices - Maab Aldulimy"
-format: html
+title: "The Tree Lot🎄"
+subtitle: "Predicting Melbourne Home Prices with Trees and Forests"
+author: "Maab Aldulimy"
+format:
+  html:
+    theme: [cosmo, custom.scss]
+    toc: true
+    title-block-banner: "#14532D"
+    title-block-banner-color: "#FFF8E7"
 editor: visual
 ---
 
 # Introduction
 
-This project uses the Melbourne Housing Market data from Kaggle, the same data I explored in my Project 2 Shiny app. Each row is one home sale in Melbourne, Australia between 2016 and 2018, and includes the sale price along with information about the property and its location. After removing sales with no recorded price, there are 27,244 sales in the data.
+Back in October, I built the Spooky Melbourne Housing Explorer, a Halloween-themed Shiny app for exploring home sales in Melbourne, Australia. Now that it is December, the same data is back, this time dressed for the holidays. Instead of just exploring prices, the goal of this project is to predict them, using models that happen to fit the season: trees and a whole forest of them.
 
-The goal of this project is to predict a home’s sale Price (in Australian dollars) using four predictors:
+The data comes from the Melbourne Housing Market data set on Kaggle. Each row is one home sale between 2016 and 2018, and includes the sale price along with information about the property and its location. After removing sales with no recorded price, there are 27,244 sales in the data.
+
+I will predict a home's sale **Price** (in Australian dollars) using four predictors:
 
 - **Rooms:** the number of rooms in the home. Larger homes generally sell for more.
 - **Distance:** the distance from Melbourne's central business district (CBD) in kilometers. In my Project 2 app, prices tended to drop as homes got farther from the city center.
 - **Type:** whether the property is a house, townhouse, or unit. Houses usually sold for more than units, even with a similar number of rooms.
-- **Region name:** the region of Melbourne where the home is located. Median prices varied a lot between regions, even for homes with the same number of rooms.
+- **Regionname:** the region of Melbourne where the home is located. Median prices varied a lot between regions, even for homes with the same number of rooms.
 
-I chose these predictors because none of them have missing values, and they were the variables that showed the clearest relationships with price in my exploratory analysis. Other variables like building area and year built were missing for more than half of the sales, so I left them out instead of imputing values.
+I chose these predictors because none of them have missing values, and they showed the clearest relationships with price in my Project 2 app. Other variables like building area and year built were missing for more than half of the sales, so I left them out instead of imputing values.
 
-I will fit two types of models using the tidymodels framework: a regression tree and a random forest. Each model will be tuned using 5-fold cross-validation on a training set (70% of the data). The best model from each type will then be compared on a test set (the remaining 30%), and the overall winner will be fit to the full data set and used in an API.
+Here is the plan for the season:
+
+1. Split the data into a training set (70%) and a test set (30%).
+2. Grow a **regression tree** and a **random forest**, tuning each one with 5-fold cross-validation on the training set.
+3. Compare the best tree and the best forest on the test set and pick an overall winner.
+4. Fit the winner to the full data set and wrap it up like a gift: an API that returns price predictions, running inside a Docker container.
 
 # Data
 
@@ -30,7 +44,7 @@ library(tidymodels)
 ## Reading and Cleaning the Data
 The cleaning steps are the same ones I used in Project 2, keeping only the response and the four predictors.
 ```{r}
-housing <- read_csv("Melbourne_housing_FULL.csv", na = c("", "NA", "#N/A"))
+housing <- read_csv("Melbourne_housing_FULL.csv", na = c("", "NA", "#N/A"), show_col_types = FALSE)
 
 housing_clean <- housing |>
   filter(!is.na(Price), !is.na(Regionname)) |>
@@ -68,3 +82,54 @@ housing_test  <- testing(housing_split)
 nrow(housing_train)
 nrow(housing_test)
 ```
+## Cross-Validation Folds
+
+To tune each model, the training set is split into 5 folds. Each tuning value is fit 5 times, each time training on 4 folds and checking performance on the 5th, and the 5 results are averaged.
+
+```{r}
+set.seed(558)
+housing_folds <- vfold_cv(housing_train, v = 5)
+```
+
+## Recipe
+
+Regionname has 6 regions after combining the three Victoria regions like I did in Project 2, and the tree can split on these directly, so no dummy variables are needed
+
+```{r}
+housing_rec <- recipe(Price ~ Rooms + Distance + Type + Regionname,
+                      data = housing_train)
+housing_rec
+```
+
+## Metric
+
+To compare models I am using root mean squared error (RMSE):
+
+$$
+\text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(y_i - \hat{y}_i\right)^2}
+$$
+
+where $y_i$ is the actual sale price and $\hat{y}_i$ is the predicted price.
+
+To see what this means with my data, I took three real sales from the data set and "predicted" each one using the median price for its region and property type, which is the same comparison I made with the boxplots in my Project 2 app.
+
+| Home | Region | Type | Actual price | Median for region and type | Error |
+|---|---|---|---|---|---|
+| 105 Kerferd Rd, Albert Park | Southern Metropolitan | House | \$1,275,000 | \$1,660,000 | -\$385,000 |
+| 2/49 McIntosh St, Airport West | Western Metropolitan | Unit | \$500,000 | \$480,000 | \$20,000 |
+| 18a Mollison St, Abbotsford | Northern Metropolitan | Townhouse | \$745,000 | \$685,000 | \$60,000 |
+
+$$
+\text{RMSE} = \sqrt{\frac{(-385{,}000)^2 + 20{,}000^2 + 60{,}000^2}{3}} \approx \$225{,}259
+$$
+
+Two of the guesses were pretty close, but the Albert Park house was off by \$385,000, and that one miss is most of the RMSE. This is why I chose RMSE. Squaring the errors makes big misses count a lot more than small ones, and in this data big misses happen with the expensive homes (some sold for over \$10 million). RMSE is also in dollars, so it is easy to read as about how far off a typical prediction is. A lower RMSE is better, and I will use it both to pick the tuning values in cross-validation and to compare the final models on the test set.
+
+# Picking Out a Tree: The Regression Tree
+
+You can think of each split as a branch of the tree, and the final groups at the ends as the ornaments, which is where the predictions hang.
+
+## What is a regression tree?
+
+
+## Growing and Trimming the Tree

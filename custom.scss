@@ -1,0 +1,27 @@
+/*-- scss:defaults --*/
+@import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap');
+
+$body-bg: #F6EEDC;
+$body-color: #222222;
+$headings-color: #14532D;
+$link-color: #B91C1C;
+$code-block-bg: #FFFDF8;
+
+/*-- scss:rules --*/
+h1.title {
+  font-family: 'Mountains of Christmas', cursive;
+  font-size: 3rem;
+}
+
+.quarto-title-banner {
+  border-bottom: 6px solid #8A6D1F;
+}
+
+.quarto-title-banner .subtitle {
+  color: #E8C766;
+}
+
+h1, h2 {
+  border-bottom: 2px solid #8A6D1F;
+  padding-bottom: 0.2rem;
+}

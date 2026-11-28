@@ -6,8 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Maab Aldulimy">
 
-<title>Predicting Melbourne Home Prices - Maab Aldulimy</title>
+<title>The Tree Lot🎄</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -74,48 +75,130 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="index_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="index_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="index_files/libs/bootstrap/bootstrap-8fd9b692b9126dd90b3592f3ae595a88.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<style>
 
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: #FFF8E7;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: #FFF8E7;
+background: #14532D;
+      }
+</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
-<body class="fullcontent quarto-light">
+<body class="quarto-light">
 
-<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
-
-<main class="content" id="quarto-document-content">
-
-<header id="title-block-header" class="quarto-title-block default">
-<div class="quarto-title">
-<h1 class="title">Predicting Melbourne Home Prices - Maab Aldulimy</h1>
-</div>
-
-
-
-<div class="quarto-title-meta">
-
-    
-  
-    
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">The Tree Lot🎄</h1>
+            <p class="subtitle lead">Predicting Melbourne Home Prices with Trees and Forests</p>
+                      </div>
   </div>
+    
   
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Maab Aldulimy </p>
+            </div>
+    </div>
+      
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a>
+  <ul class="collapse">
+  <li><a href="#reading-and-cleaning-the-data" id="toc-reading-and-cleaning-the-data" class="nav-link" data-scroll-target="#reading-and-cleaning-the-data">Reading and Cleaning the Data</a></li>
+  <li><a href="#traintest-split" id="toc-traintest-split" class="nav-link" data-scroll-target="#traintest-split">Train/Test Split</a></li>
+  <li><a href="#cross-validation-folds" id="toc-cross-validation-folds" class="nav-link" data-scroll-target="#cross-validation-folds">Cross-Validation Folds</a></li>
+  <li><a href="#recipe" id="toc-recipe" class="nav-link" data-scroll-target="#recipe">Recipe</a></li>
+  <li><a href="#metric" id="toc-metric" class="nav-link" data-scroll-target="#metric">Metric</a></li>
+  </ul></li>
+  <li><a href="#picking-out-a-tree-the-regression-tree" id="toc-picking-out-a-tree-the-regression-tree" class="nav-link" data-scroll-target="#picking-out-a-tree-the-regression-tree">Picking Out a Tree: The Regression Tree</a>
+  <ul class="collapse">
+  <li><a href="#what-is-a-regression-tree" id="toc-what-is-a-regression-tree" class="nav-link" data-scroll-target="#what-is-a-regression-tree">What is a regression tree?</a></li>
+  <li><a href="#growing-and-trimming-the-tree" id="toc-growing-and-trimming-the-tree" class="nav-link" data-scroll-target="#growing-and-trimming-the-tree">Growing and Trimming the Tree</a></li>
+  </ul></li>
+  </ul>
+</nav>
+</div>
+<main class="content quarto-banner-title-block" id="quarto-document-content">
 
 
-</header>
+
 
 
 <section id="introduction" class="level1">
 <h1>Introduction</h1>
-<p>This project uses the Melbourne Housing Market data from Kaggle, the same data I explored in my Project 2 Shiny app. Each row is one home sale in Melbourne, Australia between 2016 and 2018, and includes the sale price along with information about the property and its location. After removing sales with no recorded price, there are 27,244 sales in the data.</p>
-<p>The goal of this project is to predict a home’s sale Price (in Australian dollars) using four predictors:</p>
+<p>Back in October, I built the Spooky Melbourne Housing Explorer, a Halloween-themed Shiny app for exploring home sales in Melbourne, Australia. Now that it is December, the same data is back, this time dressed for the holidays. Instead of just exploring prices, the goal of this project is to predict them, using models that happen to fit the season: trees and a whole forest of them.</p>
+<p>The data comes from the Melbourne Housing Market data set on Kaggle. Each row is one home sale between 2016 and 2018, and includes the sale price along with information about the property and its location. After removing sales with no recorded price, there are 27,244 sales in the data.</p>
+<p>I will predict a home’s sale <strong>Price</strong> (in Australian dollars) using four predictors:</p>
 <ul>
 <li><strong>Rooms:</strong> the number of rooms in the home. Larger homes generally sell for more.</li>
 <li><strong>Distance:</strong> the distance from Melbourne’s central business district (CBD) in kilometers. In my Project 2 app, prices tended to drop as homes got farther from the city center.</li>
 <li><strong>Type:</strong> whether the property is a house, townhouse, or unit. Houses usually sold for more than units, even with a similar number of rooms.</li>
-<li><strong>Region name:</strong> the region of Melbourne where the home is located. Median prices varied a lot between regions, even for homes with the same number of rooms.</li>
+<li><strong>Regionname:</strong> the region of Melbourne where the home is located. Median prices varied a lot between regions, even for homes with the same number of rooms.</li>
 </ul>
-<p>I chose these predictors because none of them have missing values, and they were the variables that showed the clearest relationships with price in my exploratory analysis. Other variables like building area and year built were missing for more than half of the sales, so I left them out instead of imputing values.</p>
-<p>I will fit two types of models using the tidymodels framework: a regression tree and a random forest. Each model will be tuned using 5-fold cross-validation on a training set (70% of the data). The best model from each type will then be compared on a test set (the remaining 30%), and the overall winner will be fit to the full data set and used in an API.</p>
+<p>I chose these predictors because none of them have missing values, and they showed the clearest relationships with price in my Project 2 app. Other variables like building area and year built were missing for more than half of the sales, so I left them out instead of imputing values.</p>
+<p>Here is the plan for the season:</p>
+<ol type="1">
+<li>Split the data into a training set (70%) and a test set (30%).</li>
+<li>Grow a <strong>regression tree</strong> and a <strong>random forest</strong>, tuning each one with 5-fold cross-validation on the training set.</li>
+<li>Compare the best tree and the best forest on the test set and pick an overall winner.</li>
+<li>Fit the winner to the full data set and wrap it up like a gift: an API that returns price predictions, running inside a Docker container.</li>
+</ol>
 </section>
 <section id="data" class="level1">
 <h1>Data</h1>
@@ -127,40 +210,31 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="reading-and-cleaning-the-data">Reading and Cleaning the Data</h2>
 <p>The cleaning steps are the same ones I used in Project 2, keeping only the response and the four predictors.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>housing <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"Melbourne_housing_FULL.csv"</span>, <span class="at">na =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"NA"</span>, <span class="st">"#N/A"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Rows: 34857 Columns: 21
-── Column specification ────────────────────────────────────────────────────────
-Delimiter: ","
-chr  (8): Suburb, Address, Type, Method, SellerG, Date, CouncilArea, Regionname
-dbl (13): Rooms, Price, Distance, Postcode, Bedroom2, Bathroom, Car, Landsiz...
-
-ℹ Use `spec()` to retrieve the full column specification for this data.
-ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>housing_clean <span class="ot">&lt;-</span> housing <span class="sc">|&gt;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Price), <span class="sc">!</span><span class="fu">is.na</span>(Regionname)) <span class="sc">|&gt;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">Type =</span> <span class="fu">factor</span>(Type,</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>                  <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"h"</span>, <span class="st">"t"</span>, <span class="st">"u"</span>),</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>                  <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"House"</span>, <span class="st">"Townhouse"</span>, <span class="st">"Unit"</span>)),</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">Regionname =</span> <span class="fu">if_else</span>(</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>      Regionname <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Eastern Victoria"</span>, <span class="st">"Northern Victoria"</span>, <span class="st">"Western Victoria"</span>),</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Regional Victoria"</span>,</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>      Regionname</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">Regionname =</span> <span class="fu">factor</span>(Regionname)</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Price, Rooms, Distance, Type, Regionname)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>housing <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"Melbourne_housing_FULL.csv"</span>, <span class="at">na =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"NA"</span>, <span class="st">"#N/A"</span>), <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>housing_clean <span class="ot">&lt;-</span> housing <span class="sc">|&gt;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Price), <span class="sc">!</span><span class="fu">is.na</span>(Regionname)) <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">Type =</span> <span class="fu">factor</span>(Type,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                  <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"h"</span>, <span class="st">"t"</span>, <span class="st">"u"</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>                  <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"House"</span>, <span class="st">"Townhouse"</span>, <span class="st">"Unit"</span>)),</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">Regionname =</span> <span class="fu">if_else</span>(</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>      Regionname <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Eastern Victoria"</span>, <span class="st">"Northern Victoria"</span>, <span class="st">"Western Victoria"</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Regional Victoria"</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      Regionname</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">Regionname =</span> <span class="fu">factor</span>(Regionname)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Price, Rooms, Distance, Type, Regionname)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Before modeling, I checked that none of the chosen variables have missing values.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(housing_clean))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(housing_clean))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     Price      Rooms   Distance       Type Regionname 
          0          0          0          0          0 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(housing_clean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(housing_clean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 27244</code></pre>
 </div>
@@ -170,20 +244,124 @@ dbl (13): Rooms, Price, Distance, Postcode, Bedroom2, Bathroom, Car, Landsiz...
 <h2 class="anchored" data-anchor-id="traintest-split">Train/Test Split</h2>
 <p>The data is split into a training set (70%) used to fit and tune the models, and a test set (30%) held back to compare the final models on data they have not seen.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">558</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>housing_split <span class="ot">&lt;-</span> <span class="fu">initial_split</span>(housing_clean, <span class="at">prop =</span> <span class="fl">0.7</span>)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>housing_train <span class="ot">&lt;-</span> <span class="fu">training</span>(housing_split)</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>housing_test  <span class="ot">&lt;-</span> <span class="fu">testing</span>(housing_split)</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(housing_train)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">558</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>housing_split <span class="ot">&lt;-</span> <span class="fu">initial_split</span>(housing_clean, <span class="at">prop =</span> <span class="fl">0.7</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>housing_train <span class="ot">&lt;-</span> <span class="fu">training</span>(housing_split)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>housing_test  <span class="ot">&lt;-</span> <span class="fu">testing</span>(housing_split)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(housing_train)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 19070</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(housing_test)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(housing_test)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 8174</code></pre>
 </div>
 </div>
+</section>
+<section id="cross-validation-folds" class="level2">
+<h2 class="anchored" data-anchor-id="cross-validation-folds">Cross-Validation Folds</h2>
+<p>To tune each model, the training set is split into 5 folds. Each tuning value is fit 5 times, each time training on 4 folds and checking performance on the 5th, and the 5 results are averaged.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">558</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>housing_folds <span class="ot">&lt;-</span> <span class="fu">vfold_cv</span>(housing_train, <span class="at">v =</span> <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="recipe" class="level2">
+<h2 class="anchored" data-anchor-id="recipe">Recipe</h2>
+<p>Regionname has 6 regions after combining the three Victoria regions like I did in Project 2, and the tree can split on these directly, so no dummy variables are needed</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>housing_rec <span class="ot">&lt;-</span> <span class="fu">recipe</span>(Price <span class="sc">~</span> Rooms <span class="sc">+</span> Distance <span class="sc">+</span> Type <span class="sc">+</span> Regionname,</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>                      <span class="at">data =</span> housing_train)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>housing_rec</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code></code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Recipe ──────────────────────────────────────────────────────────────────────</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code></code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Inputs </code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Number of variables by role</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>outcome:   1
+predictor: 4</code></pre>
+</div>
+</div>
+</section>
+<section id="metric" class="level2">
+<h2 class="anchored" data-anchor-id="metric">Metric</h2>
+<p>To compare models I am using root mean squared error (RMSE):</p>
+<p><span class="math display">\[
+\text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(y_i - \hat{y}_i\right)^2}
+\]</span></p>
+<p>where <span class="math inline">\(y_i\)</span> is the actual sale price and <span class="math inline">\(\hat{y}_i\)</span> is the predicted price.</p>
+<p>To see what this means with my data, I took three real sales from the data set and “predicted” each one using the median price for its region and property type, which is the same comparison I made with the boxplots in my Project 2 app.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Home</th>
+<th>Region</th>
+<th>Type</th>
+<th>Actual price</th>
+<th>Median for region and type</th>
+<th>Error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>105 Kerferd Rd, Albert Park</td>
+<td>Southern Metropolitan</td>
+<td>House</td>
+<td>$1,275,000</td>
+<td>$1,660,000</td>
+<td>-$385,000</td>
+</tr>
+<tr class="even">
+<td>2/49 McIntosh St, Airport West</td>
+<td>Western Metropolitan</td>
+<td>Unit</td>
+<td>$500,000</td>
+<td>$480,000</td>
+<td>$20,000</td>
+</tr>
+<tr class="odd">
+<td>18a Mollison St, Abbotsford</td>
+<td>Northern Metropolitan</td>
+<td>Townhouse</td>
+<td>$745,000</td>
+<td>$685,000</td>
+<td>$60,000</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math display">\[
+\text{RMSE} = \sqrt{\frac{(-385{,}000)^2 + 20{,}000^2 + 60{,}000^2}{3}} \approx \$225{,}259
+\]</span></p>
+<p>Two of the guesses were pretty close, but the Albert Park house was off by $385,000, and that one miss is most of the RMSE. This is why I chose RMSE. Squaring the errors makes big misses count a lot more than small ones, and in this data big misses happen with the expensive homes (some sold for over $10 million). RMSE is also in dollars, so it is easy to read as about how far off a typical prediction is. A lower RMSE is better, and I will use it both to pick the tuning values in cross-validation and to compare the final models on the test set.</p>
+</section>
+</section>
+<section id="picking-out-a-tree-the-regression-tree" class="level1">
+<h1>Picking Out a Tree: The Regression Tree</h1>
+<section id="what-is-a-regression-tree" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-a-regression-tree">What is a regression tree?</h2>
+</section>
+<section id="growing-and-trimming-the-tree" class="level2">
+<h2 class="anchored" data-anchor-id="growing-and-trimming-the-tree">Growing and Trimming the Tree</h2>
 </section>
 </section>
 
