@@ -1,7 +1,8 @@
 
 # ---- Packages ----
+
 library(plumber)
-library(tidyverse)
+library(readr)
 library(tidymodels)
 
 # ---- Read and clean data 
