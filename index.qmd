@@ -219,7 +219,7 @@ A single tree is easy to read, but as I mentioned above, its splits can change a
 **2. Each split only gets to look at a random subset of the predictors.** The number of predictors checked at each split is called `mtry`, and it is the parameter I am tuning. This matters a lot for my data. In my single tree, Rooms was the best first split, so if every tree could use every predictor, every tree would start with Rooms and the trees would all look about the same. Averaging trees that are nearly the same does not help much. With `mtry = 2`, the first split only sees 2 of the 4 predictors:
 
 - If Rooms is one of the two, the split is still 3 rooms or fewer vs. 4 or more.
-- If the two are Distance and Type, the split becomes units and townhouses 
+- If the two are Distance and Type, the split becomes units and townhouses vs houses.
 - If Regionname is one of the two and Rooms is not, the split becomes Southern Metropolitan vs. every other region.
 
 So different trees start from different questions, their mistakes are less alike, and those mistakes tend to cancel out when the predictions are averaged.
