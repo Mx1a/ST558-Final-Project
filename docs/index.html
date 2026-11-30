@@ -201,7 +201,7 @@ window.Quarto = {
 <li><strong>Regionname:</strong> the region of Melbourne where the home is located. Median prices varied a lot between regions, even for homes with the same number of rooms.</li>
 </ul>
 <p>I chose these predictors because none of them have missing values, and they showed the clearest relationships with price in my Project 2 app. Other variables like building area and year built were missing for more than half of the sales, so I left them out instead of imputing values.</p>
-<p>Here is the plan for the season:</p>
+<p>Here is the plan :</p>
 <ol type="1">
 <li>Split the data into a training set (70%) and a test set (30%).</li>
 <li>Grow a <strong>regression tree</strong> and a <strong>random forest</strong>, tuning each one with 5-fold cross-validation on the training set.</li>
@@ -379,12 +379,11 @@ predictor: 4</code></pre>
 <li>Among homes with 3 rooms or fewer, the best split is property type. Units averaged $623,375 and houses and townhouses averaged $1,016,906.</li>
 <li>Among homes with 4 or more rooms, the best split is region. Homes in Southern Metropolitan averaged $2,163,788, while homes in every other region averaged $1,127,723.</li>
 </ul>
-<p>This lines up with what I saw in my Project 2 heatmap, where Southern Metropolitan had the highest median prices for larger homes. To make a prediction for a new home, you follow the questions down the tree. For example, a 3 room unit would be predicted to sell for $623,375 (the mean of the units with 3 or fewer rooms).</p>
-<p>You can think of each split as a branch of the tree, and the final groups at the ends as the ornaments, which is where the predictions hang.</p>
-<p>A tree can keep splitting until each group is very small, but a tree that is too deep starts fitting the noise in the training data and does worse on new data. To control this I am tuning two parameters:</p>
+<p>This lines up with what I saw in my Project 2 heatmap, where Southern Metropolitan had the highest median prices for larger homes. To make a prediction for a new home, you follow the questions down the tree. For example, a 3 room unit would be predicted to sell for $623,375 which is the mean of the units with 3 or fewer rooms.</p>
+<p>A tree can keep splitting until each group is very small, but that is not always good a tree that is too deep starts fitting the noise in the training data and does worse on new data. To control this I am tuning two parameters:</p>
 <ul>
 <li><strong>tree_depth:</strong> the maximum number of questions in a row. The example above has a depth of 2.</li>
-<li><strong>cost_complexity:</strong> a penalty that removes (prunes) splits that do not reduce the error enough to be worth the extra complexity. Larger values give smaller trees.</li>
+<li><strong>cost_complexity:</strong> a penalty that removes splits that do not reduce the error enough to be worth the extra complexity. Larger values give smaller trees.</li>
 </ul>
 <p>Trees are easy to interpret, but small changes in the training data can change the splits a lot, which can make their predictions unstable.</p>
 </section>
@@ -482,8 +481,7 @@ predictor: 4</code></pre>
 </div>
 </div>
 </div>
-<p>The best tree from cross-validation had a depth of 16 and a cost complexity of about 0.0000032, with a CV RMSE of $354,063. The CV RMSE dropped quickly as the trees got deeper, but the improvement from depth 13 to 16 was only about $1,100, which is much smaller than the standard error across folds (about $8,500). So the tree has mostly stopped improving, and growing it any taller would not help much. My first grid only went up to a depth of 10, and since the best tree was at the edge of that grid, I extended the range to make sure I was not cutting it off too early.</p>
-<p>For context, the standard deviation of Price is about $641,000, which is roughly the error you would get by predicting the overall mean price for every home. The tree brings the typical error down to about $354,000, about 45% lower, using only four predictors.</p>
+<p>The best tree from cross-validation had a depth of 16 and a cost complexity of about 0.0000032, with a CV RMSE of $354,063. The CV RMSE dropped quickly as the trees got deeper, but the improvement from depth 13 to 16 was only about $1,100, which is much smaller than the standard error across folds. So the tree has mostly stopped improving, and growing it any taller would not help much. My first grid only went up to a depth of 10, and since the best tree was at the edge of that grid, I extended the range to make sure I was not cutting it off too early.</p>
 </section>
 </section>
 <section id="the-tree-farm-random-forest" class="level1">
@@ -491,16 +489,16 @@ predictor: 4</code></pre>
 <section id="what-is-a-random-forest" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-a-random-forest">What is a random forest?</h2>
 <p>A single tree is easy to read, but as I mentioned above, its splits can change a lot with small changes in the data. A random forest fixes this by growing many trees and averaging their predictions. Instead of picking one tree from the lot, it grows a whole tree farm. Two things make each tree in the farm different:</p>
-<p><strong>1. Each tree is grown on a bootstrap sample.</strong> A bootstrap sample is drawn from the training data with replacement and is the same size as the training data. My training set has 19,070 sales, so each tree gets 19,070 sales drawn at random, where some sales show up more than once and others not at all. On average about 63% of the sales (around 12,000) end up in each sample, so every tree sees a slightly different version of the data.</p>
+<p><strong>1. Each tree is grown on a bootstrap sample.</strong> A bootstrap sample is drawn from the training data with replacement and is the same size as the training data. My training set has 19,070 sales, so each tree gets 19,070 sales drawn at random, where some sales show up more than once and others not at all. On average about 63% of the sales end up in each sample, so every tree sees a slightly different version of the data.</p>
 <p><strong>2. Each split only gets to look at a random subset of the predictors.</strong> The number of predictors checked at each split is called <code>mtry</code>, and it is the parameter I am tuning. This matters a lot for my data. In my single tree, Rooms was the best first split, so if every tree could use every predictor, every tree would start with Rooms and the trees would all look about the same. Averaging trees that are nearly the same does not help much. With <code>mtry = 2</code>, the first split only sees 2 of the 4 predictors:</p>
 <ul>
 <li>If Rooms is one of the two, the split is still 3 rooms or fewer vs.&nbsp;4 or more.</li>
-<li>If the two are Distance and Type, the split becomes units and townhouses (mean $726,952) vs.&nbsp;houses (mean $1,203,771).</li>
-<li>If Regionname is one of the two (and Rooms is not), the split becomes Southern Metropolitan (mean $1,395,928) vs.&nbsp;every other region (mean $892,790).</li>
+<li>If the two are Distance and Type, the split becomes units and townhouses</li>
+<li>If Regionname is one of the two and Rooms is not, the split becomes Southern Metropolitan vs.&nbsp;every other region.</li>
 </ul>
 <p>So different trees start from different questions, their mistakes are less alike, and those mistakes tend to cancel out when the predictions are averaged.</p>
 <p>To predict the price of a new home, the home goes down every tree in the forest, and the forest’s prediction is the average of all the trees’ predictions.</p>
-<p>Since I have 4 predictors, I am trying <code>mtry</code> = 1, 2, 3, and 4. When <code>mtry = 4</code>, every split can see every predictor, so the only randomness left comes from the bootstrap samples (this special case is called bagging). The trade-off compared to a single tree is that a forest of hundreds of trees can not be drawn and read like one tree can, so some interpretability is lost in exchange for more stable predictions.</p>
+<p>Since I have 4 predictors, I am trying <code>mtry</code> = 1, 2, 3, and 4. When <code>mtry = 4</code>, every split can see every predictor, so the only randomness left comes from the bootstrap samples this special case is called bagging and we covered that in our class lectures. The trade-off compared to a single tree is that a forest of hundreds of trees can not be drawn and read like one tree can, so some interpretability is lost in exchange for more stable predictions.</p>
 </section>
 <section id="growing-the-forest" class="level2">
 <h2 class="anchored" data-anchor-id="growing-the-forest">Growing the Forest</h2>
@@ -576,8 +574,8 @@ predictor: 4</code></pre>
 </div>
 </div>
 </div>
-<p>The best forest used mtry = 3, with a CV RMSE of $350,720. With mtry = 1 the error was much higher ($409,073), because each split had to use one randomly chosen predictor even when it was a poor choice. With mtry = 4, every split could see every predictor, so the trees all started by splitting on Rooms and were too similar to gain much from averaging ($354,669). Using 3 of the 4 predictors at each split gave the best balance between strong splits and trees that are different from each other.</p>
-<p>The best forest’s CV RMSE was only about $3,300 lower than the best single tree’s ($354,063), which is smaller than the standard errors across folds (about $9,400). I think this is because there are only four predictors, so a deep tree can already capture most of the pattern, and there is less left for a forest to improve on. The test set comparison in the next section will show which one does better on new data.</p>
+<p>The best forest used mtry = 3, with a CV RMSE of $350,720. With mtry = 1 the error was much higher, because each split had to use one randomly chosen predictor even when it was a poor choice. With mtry = 4, every split could see every predictor, so the trees all started by splitting on Rooms and were too similar to gain much from averaging. Using 3 of the 4 predictors at each split gave the best balance between strong splits and trees that are different from each other.</p>
+<p>The best forest’s CV RMSE was only about $3,300 lower than the best single tree’s which was $354,063, which is smaller than the standard errors across folds. I think this is because there are only four predictors, so a deep tree can already capture most of the pattern, and there is less left for a forest to improve on. The test set comparison in the next section will show which one does better on new data.</p>
 </section>
 </section>
 <section id="the-final-pick-comparing-on-the-test-set" class="level1">
@@ -639,7 +637,6 @@ OOB prediction error (MSE):       123403609156
 R squared (OOB):                  0.7001217 </code></pre>
 </div>
 </div>
-<p>The final forest explains about 70% of the variation in sale prices (out-of-bag R squared of 0.70). Its out-of-bag RMSE is about $351,288. Out-of-bag means each tree is checked on the roughly 37% of sales that were left out of its bootstrap sample, so this is another estimate of how it does on sales it has not seen, and it lines up with the cross-validation and test results above.</p>
 </section>
 </section>
 
